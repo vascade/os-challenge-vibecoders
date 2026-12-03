@@ -10,7 +10,9 @@ void send_data(int client_fd, uint64_t start_num, uint64_t end_num, unsigned cha
     if (cache_get(hash, &num, sizeof num) == (ssize_t)sizeof num) {
         if (num >= start_num && num <= end_num) {
             uint64_t ret_num = htobe64(num);
-            write(client_fd, &ret_num, sizeof ret_num);
+            if (write(client_fd, &ret_num, sizeof ret_num)) {
+                perror("write");
+            }
         }
         return;
     }
@@ -18,7 +20,7 @@ void send_data(int client_fd, uint64_t start_num, uint64_t end_num, unsigned cha
     unsigned char out[32];
 
     for (uint64_t i = start_num; i <= end_num; i++) {
-        if (lonesha256(out, &i, sizeof(i))) {
+        if (lonesha256(out, (const unsigned char *)&i, sizeof(i))) {
             printf("TEST %" PRIu64 ": ERROR\n", i);
         } else if (memcmp(out, hash, sizeof(out)) == 0) {
             printf("TEST %" PRIu64 ": PASSED\n", i);
@@ -26,7 +28,9 @@ void send_data(int client_fd, uint64_t start_num, uint64_t end_num, unsigned cha
             cache_put(hash, &i, sizeof i); //puts it in the cache
 
             const uint64_t ret_num = htobe64(i);
-            write(client_fd, &ret_num, sizeof(ret_num));
+            (write(client_fd, &ret_num, sizeof(ret_num))) {
+                perror("write failed");
+            }
             break;
         }
     }
