@@ -28,7 +28,7 @@ void send_data(int client_fd, uint64_t start_num, uint64_t end_num, unsigned cha
             cache_put(hash, &i, sizeof i); //puts it in the cache
 
             const uint64_t ret_num = htobe64(i);
-            if (write(client_fd, &ret_num, sizeof(ret_num)) > 0) {
+            if (write(client_fd, &ret_num, sizeof(ret_num)) < 0) {
                 perror("write error");
             }
             break;
