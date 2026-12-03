@@ -10,6 +10,7 @@
 #include <endian.h> // for the htobe64() and be64toh() function. Linux only.
 
 #include "queue.h" 
+#include "cache.h"
 
 #define BACKLOG 100
 #define MSG_LEN 49
@@ -17,4 +18,4 @@
 int setup_server(int port);
 int accept_client(int server_fd);
 void receive(int client_fd);
-void send_data(int client_fd, uint64_t start_num, uint64_t end_num, unsigned char *hash[32]);
+void send_data(int client_fd, uint64_t start_num, uint64_t end_num, unsigned char hash[32]);
